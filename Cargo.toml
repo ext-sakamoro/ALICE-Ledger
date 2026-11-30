@@ -18,8 +18,8 @@ std = []
 ffi = ["std"]
 
 [dependencies]
-alice-sync = { version = "0.8.0", git = "https://github.com/ext-sakamoro/ALICE-Sync", branch = "main", features = ["telemetry"] }
-alice-sign = { version = "0.1.0", git = "https://github.com/ext-sakamoro/ALICE-Sign", branch = "main" }
+alice-sync = { version = "0.9", git = "https://github.com/ext-sakamoro/ALICE-Sync", branch = "main", features = ["telemetry"] }
+alice-sign = { version = "0.2", git = "https://github.com/ext-sakamoro/ALICE-Sign", branch = "main" }
 
 [dev-dependencies]
 proptest = "1.4"

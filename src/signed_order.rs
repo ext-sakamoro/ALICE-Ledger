@@ -90,11 +90,12 @@ impl SignedOrder {
         }
     }
 
-    /// Verify the signature.
+    /// Verify the signature, strictly: a small-order `R` or a non-canonical `S` is refused even
+    /// when the lax cofactorless equation holds.
     #[must_use]
     pub fn verify(&self) -> bool {
         self.trader_public
-            .verify(&self.payload.canonical_bytes(), &self.signature)
+            .verify_strict(&self.payload.canonical_bytes(), &self.signature)
     }
 
     /// Verify against an expected trader key.
@@ -250,6 +251,36 @@ fn push_len(buf: &mut Vec<u8>, bytes: &[u8]) {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_small_order_r_signature_is_refused() {
+        // R = the identity point, S = k*a mod l with k = SHA-512(R || A || M) (RFC 8032 section 6,
+        // computed outside this crate): the lax equation [S]B = R + [k]A holds for this message,
+        // only the strict check refuses it
+        let kp = KeyPair::from_seed(&[1u8; 32]);
+        let mut so = SignedOrder::sign(payload(1), &kp);
+        let forged = hex64(
+            "0100000000000000000000000000000000000000000000000000000000000000\
+             70eaadf0a4f090215c07800655a1753bb0006e41c239837548fc2588940bb40b",
+        );
+        so.signature = Signature(forged);
+        assert!(
+            kp.public()
+                .verify(&payload(1).canonical_bytes(), &so.signature),
+            "the lax check accepts the forged signature (the oracle's premise)"
+        );
+        assert!(!so.verify());
+        assert!(!so.verify_by(&kp.public()));
+    }
+
+    fn hex64(s: &str) -> [u8; 64] {
+        let s: String = s.split_whitespace().collect();
+        let mut out = [0u8; 64];
+        for (i, b) in out.iter_mut().enumerate() {
+            *b = u8::from_str_radix(&s[2 * i..2 * i + 2], 16).expect("hex");
+        }
+        out
+    }
+
     fn payload(id: u64) -> OrderPayload {
         OrderPayload {
             order_id: id,
@@ -265,14 +296,14 @@ mod tests {
 
     #[test]
     fn signed_order_verifies() {
-        let kp = KeyPair::from_seed([1u8; 32]);
+        let kp = KeyPair::from_seed(&[1u8; 32]);
         let so = SignedOrder::sign(payload(1), &kp);
         assert!(so.verify());
     }
 
     #[test]
     fn tampering_price_breaks_signature() {
-        let kp = KeyPair::from_seed([1u8; 32]);
+        let kp = KeyPair::from_seed(&[1u8; 32]);
         let mut so = SignedOrder::sign(payload(1), &kp);
         so.payload.limit_price_micros += 1;
         assert!(!so.verify());
@@ -280,8 +311,8 @@ mod tests {
 
     #[test]
     fn verify_by_expected_trader_rejects_other() {
-        let a = KeyPair::from_seed([1u8; 32]);
-        let b = KeyPair::from_seed([2u8; 32]);
+        let a = KeyPair::from_seed(&[1u8; 32]);
+        let b = KeyPair::from_seed(&[2u8; 32]);
         let so = SignedOrder::sign(payload(1), &a);
         assert!(so.verify_by(&a.public()));
         assert!(!so.verify_by(&b.public()));
@@ -296,7 +327,7 @@ mod tests {
 
     #[test]
     fn log_head_advances_across_events() {
-        let kp = KeyPair::from_seed([1u8; 32]);
+        let kp = KeyPair::from_seed(&[1u8; 32]);
         let so = SignedOrder::sign(payload(1), &kp);
         let mut log = OrderAuditLog::new();
         log.append(&so, AuditEventKind::OrderAccepted, 1_720_000_010);
@@ -308,7 +339,7 @@ mod tests {
 
     #[test]
     fn tampering_middle_event_breaks_verification() {
-        let kp = KeyPair::from_seed([1u8; 32]);
+        let kp = KeyPair::from_seed(&[1u8; 32]);
         let so = SignedOrder::sign(payload(1), &kp);
         let mut log = OrderAuditLog::new();
         log.append(&so, AuditEventKind::OrderAccepted, 1_720_000_010);

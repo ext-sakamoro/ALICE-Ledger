@@ -49,8 +49,8 @@ source = "git+https://github.com/ext-sakamoro/ALICE-DetMath?branch=main#ae6dd20d
 
 [[package]]
 name = "alice-identity"
-version = "4.0.0"
-source = "git+https://github.com/ext-sakamoro/ALICE-Identity?branch=main#1c0df5124d6a9fab9c850a79ecc82a2a51b8cc83"
+version = "5.0.0"
+source = "git+https://github.com/ext-sakamoro/ALICE-Identity?branch=main#a376866afb4829decbd53de2f63546b7591aa560"
 dependencies = [
  "alice-crypto",
  "alice-sign",
@@ -58,7 +58,7 @@ dependencies = [
 
 [[package]]
 name = "alice-ledger"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "alice-sign",
  "alice-sync",
@@ -72,17 +72,17 @@ source = "git+https://github.com/ext-sakamoro/ALICE-Serial?branch=main#7899261f6
 
 [[package]]
 name = "alice-sign"
-version = "0.2.0"
-source = "git+https://github.com/ext-sakamoro/ALICE-Sign?branch=main#bb9637e2172c71d99616f61b4034ee9dc43af562"
+version = "0.3.1"
+source = "git+https://github.com/ext-sakamoro/ALICE-Sign?branch=main#2de677c698e38f66cbc0912604d1ed8df40ad1a9"
 dependencies = [
  "ed25519-dalek",
- "sha2 0.11.2",
+ "sha2 0.11.3",
 ]
 
 [[package]]
 name = "alice-sync"
-version = "0.9.0"
-source = "git+https://github.com/ext-sakamoro/ALICE-Sync?branch=main#22f9374c8ef5829a3dd0dc3df487172d43540948"
+version = "0.10.0"
+source = "git+https://github.com/ext-sakamoro/ALICE-Sync?branch=main#712a99d4b14557e0690634e9728b6226115580c9"
 dependencies = [
  "alice-db",
  "alice-identity",
@@ -465,7 +465,7 @@ checksum = "6ebaa1a2bf1290ab3bfe5a7b771d050ebffab2711c19a81691c683a5144a25de"
 dependencies = [
  "curve25519-dalek",
  "ed25519",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "subtle",
  "zeroize",
 ]
@@ -1121,9 +1121,9 @@ dependencies = [
 
 [[package]]
 name = "sha2"
-version = "0.11.2"
+version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b0e5c7d67bc53f435386b2130fdc900488c5703770f6d8a4633060e34288a27"
+checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",

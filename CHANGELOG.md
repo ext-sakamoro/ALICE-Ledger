@@ -4,6 +4,10 @@ All notable changes to ALICE-Ledger will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- 版を 0.4.0 にする (破壊的変更): alice-sign を 0.3、alice-sync を 0.10 に上げる 公開の `SignedOrder` が `PublicKey` / `Signature` を持ち、その版が変わるため 利用側は alice-ledger "0.4" と alice-sign "0.3" を揃える lock の alice-identity は 5.0.0、sha2 は 0.11.3 (0.11.2 は取り下げ済み)、他の git 依存は動かさない
+- `SignedOrder::verify` (と `verify_by`) は署名を strict に確かめる: 小さい位数の `R` や非正規の `S` を、緩い等式が成り立つ時も拒む 試験 `a_small_order_r_signature_is_refused` (R = 単位元、S = k·a の署名を外で計算、緩い検証は受け strict は拒む、検証を緩い方に戻すと red)
+
 ### Added
 - CI: `Test (public siblings)` job `cargo test --all-features` を走らせ、cargo の失敗、失敗した試験、通った試験が 168 件未満のどれでも失敗 `ci/**` の push でも走る `scripts/preflight.sh` は生成し直して同じ step を持つ
 
